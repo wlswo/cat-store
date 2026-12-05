@@ -3,8 +3,11 @@ import Layout from '../layouts/Layout.astro';
 import { href, asset, gameName, type Lang } from '../site';
 
 // 게임 소개 (2026-12 게임 기준). 게임 규칙이 바뀌면 여기 문구도 같이 고친다.
+//   구성: 첫 화면(누르면 반응하는 고양이) / 직접 해 보는 정리 퍼즐 / 특징 4개 / 알바냥이 고르기 / 출시 안내.
+//   캐주얼 게임 사이트들처럼 글은 짧게, 움직임은 누를 때만. prefers-reduced-motion 이면 애니메이션을 끈다.
 //   그림은 우리가 만든 것만 쓴다 (고양이, 상품, 앱 아이콘). 구매한 UI 키트가 들어간 그림(게임 화면 캡처 포함)은 이 공개 저장소에 넣지 않는다.
 //   원스토어 모바일POP 글꼴 파일도 재배포 금지라 저장소에 넣지 않고 CDN 으로 불러온다.
+//   고양이 능력 문구는 게임의 GoodsCatalog.CATS(title, buff_text)와 번역(tools/i18n)을 그대로 쓴다.
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 
@@ -13,98 +16,174 @@ const T = {
     title: '고양이 편의점 - 알바냥이 상품 정리 퍼즐',
     desc: '같은 상품 3개를 한 칸에 모아 진열대를 비우는 캐주얼 정리 퍼즐. 필살기를 가진 알바냥이들과 편의점을 키워 보세요.',
     tagline: '알바냥이들과 함께하는 상품 정리 퍼즐',
-    sub: '어질러진 진열대에서 같은 상품 3개를 한 칸에 모으면 깔끔하게 정리돼요. 귀여운 알바냥이들과 함께 손님이 몰리기 전에 편의점을 정리해 주세요!',
-    soon: '곧 출시', note: 'iPhone, Android 출시 준비 중이에요',
-    h_feat: '이런 게임이에요', lead_feat: '한 판은 1~2분, 손가락 하나로 끌어다 놓기만 하면 돼요. 그래도 판이 커질수록 머리를 써야 해요.',
-    h_cats: '함께 일하는 알바냥이', lead_cats: '고양이마다 자동으로 발동하는 필살기가 있어요. 30마리가 넘는 알바냥이를 영입하고 키워 보세요.',
-    cta: '궁금한 점이 있으면 언제든 물어보세요', cta_btn: '문의하기',
+    sub: '같은 상품 3개를 한 칸에 모으면 진열대가 깔끔해져요.',
+    soon: '곧 출시', play: '한 판 해 보기',
+    tapHint: '고양이를 눌러 보세요',
+    h_demo: '한 판 정리해 볼까요?',
+    lead_demo: '상품을 끌어다 놓거나, 눌러서 고른 뒤 옮길 칸을 누르세요. 같은 상품 3개가 한 칸에 모이면 정리돼요.',
+    moves: '이동', reset: '다시 섞기', done: '정리 완료!', doneSub: '%d번 만에 끝냈어요', again: '한 판 더',
+    shelf: '진열대', empty: '빈칸',
+    h_feat: '이런 게임이에요',
     features: [
-      { img: 'goods/churu_tuna.png', t: '같은 상품 3개를 한 칸에', p: '상품을 끌어다 놓아 한 칸에 같은 상품 3개를 모으면 정리 완료! 연속으로 정리하면 콤보와 시간 보너스가 붙어요.' },
-      { img: 'goods/ramen_spicy.png', t: '뒤에서 나오는 다음 줄', p: '앞줄을 비우면 뒤에 숨어 있던 상품이 앞으로 나와요. 어떤 칸을 먼저 비울지가 실력이에요.' },
-      { img: 'goods/onigiri_tuna.png', t: '물음표 상품과 잠긴 냉장고', p: '정리할수록 정체가 드러나는 물음표 상품, 정리 횟수로 열리는 냉장고, 한 번 쓰면 사라지는 택배 박스까지.' },
-      { img: 'cats/tuxedo.png', t: '필살기를 가진 알바냥이', p: '게이지가 차면 고양이가 발바닥 도장으로 상품을 한꺼번에 정리해 줘요. 고양이마다 필살기가 달라요.' },
-      { img: 'goods/milk_banana.png', t: '영입하고 키우는 재미', p: '출석, 미션, 뽑기로 새 알바냥이를 만나고 츄르로 레벨을 올려 더 강한 능력을 열어요.' },
-      { img: 'goods/can_cola.png', t: '시즌 패스와 미니 레이스', p: '매일 바뀌는 미션, 단계별 보상의 시즌 패스, 다른 점장들과 겨루는 30분 미니 레이스가 기다려요.' },
+      { img: 'goods/churu_tuna.png', t: '같은 상품 3개를 한 칸에', p: '끌어다 놓기만 하면 돼요. 연속으로 정리하면 콤보와 시간 보너스!' },
+      { img: 'goods/ramen_spicy.png', t: '뒤에서 나오는 다음 줄', p: '앞줄을 비우면 숨어 있던 상품이 나와요. 어디부터 비울지가 실력이에요.' },
+      { img: 'cats/tuxedo.png', t: '필살기를 가진 알바냥이', p: '게이지가 차면 발바닥 도장으로 상품을 한꺼번에 정리해 줘요.' },
+      { img: 'goods/can_cola.png', t: '매일 새로운 즐길 거리', p: '매일 바뀌는 미션, 시즌 패스, 다른 점장들과 겨루는 30분 미니 레이스.' },
     ],
+    h_cats: '함께 일하는 알바냥이',
+    lead_cats: '30마리가 넘는 알바냥이마다 능력이 달라요. 한 마리씩 눌러 보세요.',
+    skill: '능력',
+    h_dl: '곧 만나요', lead_dl: 'iPhone과 Android에서 출시 준비 중이에요. 궁금한 점은 언제든 물어보세요.', contact: '문의하기',
+    lines: ['냥!', '어서 오세요!', '정리는 맡겨 주세요', '간식 주세요', '오늘도 힘내요', '반짝반짝!'],
     rarity: { new: '신입', rare: '레어', epic: '에픽', special: '스페셜' },
-    cats: { nabi: '나비', cheese: '치즈', tuxedo: '턱시도', chef: '셰프냥', wizard: '마법사냥', astronaut: '우주냥', king: '임금냥', sakura: '벚꽃냥' },
+    cats: {
+      nabi: ['나비', '성실한 삼색 신입 알바냥', '스테이지 코인 +8'],
+      cheese: ['치즈', '시간 관리의 달인', '제한 시간 +4초'],
+      tuxedo: ['턱시도', '매출왕 베테랑 점장', '골드 획득 +12%'],
+      chef: ['셰프냥', '삼각김밥 미슐랭 요리왕', '콤보 보너스 +30%'],
+      wizard: ['마법사냥', '별빛 모자 진열 마법사', '콤보 보너스 +35%'],
+      sakura: ['벚꽃냥', '봄날 한정 꽃잎 화관냥', '골드 획득 +18%'],
+      astronaut: ['우주냥', '은하계 24시 편의점 비행사', '콤보 보너스 +45%'],
+      king: ['임금냥', '황금 왕관 편의점 대왕', '골드 획득 +22%'],
+    },
   },
   en: {
     title: 'Cat Convenience Store - Cozy Goods Sort Puzzle',
     desc: 'A cozy goods sort puzzle: match 3 of the same item on a shelf to clear it. Run a convenience store with adorable cat staff, each with their own special skill.',
     tagline: 'A cozy goods sort puzzle with cat staff',
-    sub: 'Gather 3 of the same item on a shelf and it clears right away. Tidy up the store with your adorable cat staff before the customers rush in!',
-    soon: 'Coming soon', note: 'Coming soon to iPhone and Android',
-    h_feat: 'How it plays', lead_feat: 'Each round takes a minute or two, and all you do is drag and drop. As the shelves grow, you will need to plan ahead.',
-    h_cats: 'Meet the cat staff', lead_cats: 'Every cat has a special skill that fires automatically. Recruit and train more than 30 cats.',
-    cta: 'Questions? We are happy to help', cta_btn: 'Contact us',
+    sub: 'Put 3 of the same item on a shelf and it clears right away.',
+    soon: 'Coming soon', play: 'Try a round',
+    tapHint: 'Tap a cat',
+    h_demo: 'Want to tidy a shelf?',
+    lead_demo: 'Drag an item, or tap it and then tap the shelf to move it to. Three of the same item on one shelf clears it.',
+    moves: 'Moves', reset: 'Shuffle', done: 'All tidy!', doneSub: 'Done in %d moves', again: 'Play again',
+    shelf: 'Shelf', empty: 'empty',
+    h_feat: 'How it plays',
     features: [
-      { img: 'goods/churu_tuna.png', t: 'Three of a kind clears', p: 'Drag items so a shelf holds 3 of the same item and it clears! Clear in a row for combos and bonus time.' },
-      { img: 'goods/ramen_spicy.png', t: 'Hidden rows behind', p: 'Empty a shelf and the next row slides forward. Choosing which shelf to clear first is the real skill.' },
-      { img: 'goods/onigiri_tuna.png', t: 'Mystery items and locked fridges', p: 'Mystery items reveal themselves as you play, fridges unlock after a few matches, and delivery boxes vanish once emptied.' },
-      { img: 'cats/tuxedo.png', t: 'Cats with special skills', p: 'When the gauge fills, your cat stamps its paw and clears items in one go. Every cat has a different skill.' },
-      { img: 'goods/milk_banana.png', t: 'Recruit and level up', p: 'Meet new cats through daily rewards, missions and the recruit box, then feed them treats to unlock stronger skills.' },
-      { img: 'goods/can_cola.png', t: 'Season pass and mini races', p: 'Fresh daily missions, a season pass with rewards at every tier, and 30-minute mini races against other store managers.' },
+      { img: 'goods/churu_tuna.png', t: 'Three of a kind clears', p: 'Just drag and drop. Clear in a row for combos and bonus time.' },
+      { img: 'goods/ramen_spicy.png', t: 'Hidden rows behind', p: 'Empty a shelf and the next row slides forward. Choosing where to start is the real skill.' },
+      { img: 'cats/tuxedo.png', t: 'Cats with special skills', p: 'When the gauge fills, your cat stamps its paw and clears items in one go.' },
+      { img: 'goods/can_cola.png', t: 'Something new every day', p: 'Daily missions, a season pass and 30-minute mini races against other managers.' },
     ],
+    h_cats: 'Meet the cat staff',
+    lead_cats: 'More than 30 cats, each with a different skill. Tap one to say hello.',
+    skill: 'Skill',
+    h_dl: 'See you soon', lead_dl: 'Coming soon to iPhone and Android. Questions are always welcome.', contact: 'Contact us',
+    lines: ['Meow!', 'Welcome in!', 'Leave the shelves to me', 'Treats, please', 'Have a good one', 'Sparkly clean!'],
     rarity: { new: 'Rookie', rare: 'Rare', epic: 'Epic', special: 'Special' },
-    cats: { nabi: 'Nabi', cheese: 'Cheese', tuxedo: 'Tuxedo', chef: 'Chef Cat', wizard: 'Wizard Cat', astronaut: 'Astro Cat', king: 'King Cat', sakura: 'Sakura Cat' },
+    cats: {
+      nabi: ['Nabi', 'Diligent Calico Rookie', 'Stage Coins +8'],
+      cheese: ['Cheese', 'Master of Time', 'Time Limit +4s'],
+      tuxedo: ['Tuxedo', 'Veteran Sales King', 'Gold Gain +12%'],
+      chef: ['Chef Cat', 'Five-Star Onigiri Chef', 'Combo Bonus +30%'],
+      wizard: ['Wizard Cat', 'Starry Hat Display Mage', 'Combo Bonus +35%'],
+      sakura: ['Sakura Cat', 'Spring Petal Crown Cat', 'Gold Gain +18%'],
+      astronaut: ['Astro Cat', '24/7 Galactic Store Pilot', 'Combo Bonus +45%'],
+      king: ['King Cat', 'Golden-Crowned Store King', 'Gold Gain +22%'],
+    },
   },
   ja: {
     title: 'ねこのコンビニ - ねこ店員の商品整理パズル',
     desc: '同じ商品を3つそろえて棚をからっぽにする、かわいい整理パズル。必殺技を持つねこ店員たちとコンビニを育てよう。',
     tagline: 'ねこ店員といっしょに商品整理パズル',
-    sub: '散らかった棚で同じ商品を3つそろえると、すっきり片づきます。お客さんが来る前に、かわいいねこ店員たちとお店を整えましょう!',
-    soon: '近日公開', note: 'iPhone、Android で配信準備中です',
-    h_feat: 'こんなゲームです', lead_feat: '1プレイは1〜2分。指でドラッグするだけのかんたん操作。でも棚が増えるほど、先を読む力が試されます。',
-    h_cats: 'いっしょに働くねこ店員', lead_cats: 'ねこごとに自動で発動する必殺技があります。30匹以上のねこ店員をスカウトして育てよう。',
-    cta: 'ご不明な点はお気軽にどうぞ', cta_btn: 'お問い合わせ',
+    sub: '同じ商品を3つそろえると、棚がすっきり片づきます。',
+    soon: '近日公開', play: '1回あそんでみる',
+    tapHint: 'ねこをタップしてね',
+    h_demo: '棚を片づけてみませんか?',
+    lead_demo: '商品をドラッグするか、タップして選んでから移したい棚をタップ。同じ商品が3つそろうと片づきます。',
+    moves: '手数', reset: 'シャッフル', done: '整理完了!', doneSub: '%d手でクリア', again: 'もう1回',
+    shelf: '棚', empty: '空き',
+    h_feat: 'こんなゲームです',
     features: [
-      { img: 'goods/churu_tuna.png', t: '同じ商品を3つそろえる', p: '商品をドラッグして、ひとつの棚に同じ商品を3つ並べると整理完了!連続で整理するとコンボとタイムボーナス。' },
-      { img: 'goods/ramen_spicy.png', t: '奥から出てくる次の列', p: '手前の列を空にすると、奥の商品が前に出てきます。どの棚から片づけるかが腕の見せどころ。' },
-      { img: 'goods/onigiri_tuna.png', t: 'はてな商品とロック冷蔵庫', p: '整理するほど正体がわかるはてな商品、回数で開く冷蔵庫、空にすると消える宅配ボックスも登場。' },
-      { img: 'cats/tuxedo.png', t: '必殺技を持つねこ店員', p: 'ゲージがたまると、ねこが肉球スタンプで商品をまとめて整理。ねこごとに必殺技がちがいます。' },
-      { img: 'goods/milk_banana.png', t: 'スカウトして育てる', p: 'ログインボーナス、ミッション、スカウトで新しいねこ店員と出会い、おやつでレベルアップ。' },
-      { img: 'goods/can_cola.png', t: 'シーズンパスとミニレース', p: '毎日かわるミッション、段階ごとに報酬がもらえるシーズンパス、ほかの店長と競う30分ミニレース。' },
+      { img: 'goods/churu_tuna.png', t: '同じ商品を3つそろえる', p: 'ドラッグするだけのかんたん操作。連続で整理するとコンボとタイムボーナス!' },
+      { img: 'goods/ramen_spicy.png', t: '奥から出てくる次の列', p: '手前を空にすると奥の商品が出てきます。どこから片づけるかが腕の見せどころ。' },
+      { img: 'cats/tuxedo.png', t: '必殺技を持つねこ店員', p: 'ゲージがたまると、肉球スタンプで商品をまとめて整理してくれます。' },
+      { img: 'goods/can_cola.png', t: '毎日あたらしい楽しみ', p: '毎日かわるミッション、シーズンパス、ほかの店長と競う30分ミニレース。' },
     ],
+    h_cats: 'いっしょに働くねこ店員',
+    lead_cats: '30匹以上のねこ店員は、それぞれ得意なことがちがいます。タップしてみてね。',
+    skill: '能力',
+    h_dl: 'もうすぐ会えます', lead_dl: 'iPhone、Android で配信準備中です。ご質問はお気軽にどうぞ。', contact: 'お問い合わせ',
+    lines: ['にゃ!', 'いらっしゃいませ!', '整理はおまかせ', 'おやつちょうだい', '今日もがんばろう', 'ぴかぴか!'],
     rarity: { new: '新人', rare: 'レア', epic: 'エピック', special: 'スペシャル' },
-    cats: { nabi: 'ナビ', cheese: 'チーズ', tuxedo: 'タキシード', chef: 'シェフねこ', wizard: 'まほうつかいねこ', astronaut: 'うちゅうねこ', king: 'おうさまねこ', sakura: 'さくらねこ' },
+    cats: {
+      nabi: ['ナビ', 'まじめな三毛の新人店員', 'ステージコイン +8'],
+      cheese: ['チーズ', '時間管理の達人', '制限時間 +4秒'],
+      tuxedo: ['タキシード', '売上王のベテラン店長', 'ゴールド獲得 +12%'],
+      chef: ['シェフねこ', 'おにぎり三ツ星シェフ', 'コンボボーナス +30%'],
+      wizard: ['まほうつかいねこ', '星の帽子の陳列まほうつかい', 'コンボボーナス +35%'],
+      sakura: ['さくらねこ', '春限定の花かんむりねこ', 'ゴールド獲得 +18%'],
+      astronaut: ['うちゅうねこ', '銀河24時コンビニ飛行士', 'コンボボーナス +45%'],
+      king: ['おうさまねこ', '黄金の王冠のコンビニ大王', 'ゴールド獲得 +22%'],
+    },
   },
 }[lang];
 
-const catList: [keyof typeof T.cats, keyof typeof T.rarity][] = [
+type CatId = keyof typeof T.cats;
+const catList: [CatId, keyof typeof T.rarity][] = [
   ['nabi', 'new'], ['cheese', 'rare'], ['tuxedo', 'epic'], ['chef', 'epic'],
   ['wizard', 'epic'], ['sakura', 'epic'], ['astronaut', 'special'], ['king', 'special'],
 ];
-const counter = ['churu_tuna', 'onigiri_tuna', 'milk_banana', 'ramen_spicy', 'snack_pepero', 'can_cola'];
+const heroCats: CatId[] = ['cheese', 'nabi', 'tuxedo'];
+const heroGoods = ['onigiri_tuna', 'milk_banana', 'churu_tuna', 'ramen_spicy', 'snack_pepero', 'can_cola'];
+const demoGoods = ['churu_tuna', 'onigiri_tuna', 'milk_banana'];
+const first = catList[0];
 ---
 <Layout title={T.title} description={T.desc} page="" lang={lang}>
+  <div id="cs-data" hidden data-base={asset('')} data-lines={JSON.stringify(T.lines)}
+    data-demo={JSON.stringify({ goods: demoGoods, doneSub: T.doneSub, shelf: T.shelf, empty: T.empty })}></div>
+
   <section class="hero">
-    <img class="appicon" src={asset('icon.png')} alt="" width="148" height="148" />
-    <h1>{gameName[lang]}</h1>
-    <p class="tagline">{T.tagline}</p>
-    <p class="sub">{T.sub}</p>
-    <div class="badges">
-      <span class="badge"><span><small>{T.soon}</small>App Store</span></span>
-      <span class="badge"><span><small>{T.soon}</small>Google Play</span></span>
+    <div class="hero-copy">
+      <img class="appicon" src={asset('icon.png')} alt="" width="112" height="112" />
+      <h1>{gameName[lang]}</h1>
+      <p class="tagline">{T.tagline}</p>
+      <p class="sub">{T.sub}</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#play">{T.play}</a>
+        <a class="btn ghost" href="#download">{T.soon}</a>
+      </div>
     </div>
-    <p class="note">{T.note}</p>
-    <div class="counter">
-      <img src={asset('cats/nabi.png')} alt="" />
-      {counter.slice(0, 3).map((g) => <img src={asset(`goods/${g}.png`)} alt="" class="g" />)}
-      <img src={asset('cats/cheese.png')} alt="" />
-      {counter.slice(3).map((g) => <img src={asset(`goods/${g}.png`)} alt="" class="g" />)}
-      <img src={asset('cats/tuxedo.png')} alt="" />
+    <div class="stage">
+      <div class="goods-row" aria-hidden="true">
+        {heroGoods.map((g, i) => <img src={asset(`goods/${g}.png`)} alt="" style={`--i:${i}`} />)}
+      </div>
+      <div class="cats-row">
+        {heroCats.map((c, i) => (
+          <button type="button" class="tapcat" style={`--i:${i}`} aria-label={T.cats[c][0]}>
+            <img src={asset(`cats/${c}.png`)} alt="" />
+          </button>
+        ))}
+      </div>
+      <div class="counter-top"></div>
+      <p class="hint">{T.tapHint}</p>
     </div>
   </section>
-  <div class="shelf-band"></div>
+
+  <section class="section" id="play">
+    <h2 class="reveal">{T.h_demo}</h2>
+    <p class="lead reveal">{T.lead_demo}</p>
+    <div class="demo reveal">
+      <div class="demo-bar">
+        <span class="moves">{T.moves} <b id="demo-moves">0</b></span>
+        <button type="button" class="btn small" id="demo-reset">{T.reset}</button>
+      </div>
+      <div class="board" id="demo-board" role="group" aria-label={T.h_demo}></div>
+      <div class="demo-done" id="demo-done" hidden>
+        <img src={asset('cats/chef.png')} alt="" />
+        <p class="done-title">{T.done}</p>
+        <p class="done-sub" id="demo-done-sub"></p>
+        <button type="button" class="btn primary" id="demo-again">{T.again}</button>
+      </div>
+    </div>
+  </section>
 
   <section class="section">
-    <h2>{T.h_feat}</h2>
-    <p class="lead">{T.lead_feat}</p>
+    <h2 class="reveal">{T.h_feat}</h2>
     <div class="features">
-      {T.features.map((f) => (
-        <div class="card">
-          <img src={asset(f.img)} alt="" loading="lazy" />
+      {T.features.map((f, i) => (
+        <div class="card reveal" style={`--d:${i * 70}ms`}>
+          <div class="card-art"><img src={asset(f.img)} alt="" loading="lazy" /></div>
           <h3>{f.t}</h3>
           <p>{f.p}</p>
         </div>
@@ -113,21 +192,236 @@ const counter = ['churu_tuna', 'onigiri_tuna', 'milk_banana', 'ramen_spicy', 'sn
   </section>
 
   <section class="section">
-    <h2>{T.h_cats}</h2>
-    <p class="lead">{T.lead_cats}</p>
-    <div class="cats">
-      {catList.map(([id, r]) => (
-        <div class="cat">
-          <img src={asset(`cats/${id}.png`)} alt="" loading="lazy" />
-          <b>{T.cats[id]}</b>
-          <span class={`r-${r}`}>{T.rarity[r]}</span>
+    <h2 class="reveal">{T.h_cats}</h2>
+    <p class="lead reveal">{T.lead_cats}</p>
+    <div class="picker reveal">
+      <div class="pick-stage">
+        <button type="button" class="tapcat big" id="pick-cat" aria-label={T.cats[first[0]][0]}>
+          <img id="pick-img" src={asset(`cats/${first[0]}.png`)} alt="" />
+        </button>
+        <div class="pick-info" aria-live="polite">
+          <span id="pick-rarity" class={`tag r-${first[1]}`}>{T.rarity[first[1]]}</span>
+          <h3 id="pick-name">{T.cats[first[0]][0]}</h3>
+          <p id="pick-title" class="pick-title">{T.cats[first[0]][1]}</p>
+          <p class="pick-skill"><span>{T.skill}</span> <b id="pick-buff">{T.cats[first[0]][2]}</b></p>
         </div>
-      ))}
+      </div>
+      <div class="thumbs" role="tablist">
+        {catList.map(([id, r], i) => (
+          <button type="button" class:list={['thumb', { on: i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'}
+            data-id={id} data-r={r} data-rl={T.rarity[r]} data-name={T.cats[id][0]} data-title={T.cats[id][1]} data-buff={T.cats[id][2]}>
+            <img src={asset(`cats/${id}.png`)} alt="" loading="lazy" />
+            <span>{T.cats[id][0]}</span>
+          </button>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="cta">
-    <p>{T.cta}</p>
-    <a class="badge go" href={href(lang, 'support')}><span>{T.cta_btn}</span></a>
+  <section class="download" id="download">
+    <div class="dl-card reveal">
+      <img src={asset('icon.png')} alt="" width="88" height="88" />
+      <h2>{T.h_dl}</h2>
+      <p>{T.lead_dl}</p>
+      <div class="badges">
+        <span class="badge"><small>{T.soon}</small>App Store</span>
+        <span class="badge"><small>{T.soon}</small>Google Play</span>
+      </div>
+      <a class="text-link" href={href(lang, 'support')}>{T.contact}</a>
+    </div>
   </section>
+
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+    <img src={asset('icon.png')} alt="" width="36" height="36" />
+    <span>{gameName[lang]}</span>
+    <a class="btn primary small" href="#play" tabindex="-1">{T.play}</a>
+  </div>
 </Layout>
+
+<script>
+  const data = document.getElementById('cs-data')!;
+  const base = data.dataset.base!;
+  const lines: string[] = JSON.parse(data.dataset.lines!);
+  const D = JSON.parse(data.dataset.demo!) as { goods: string[]; doneSub: string; shelf: string; empty: string };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- 누르면 반응하는 고양이 ----------
+  function say(el: HTMLElement, text?: string) {
+    el.classList.remove('hop');
+    void el.offsetWidth;
+    el.classList.add('hop');
+    el.querySelector('.bubble')?.remove();
+    const b = document.createElement('span');
+    b.className = 'bubble';
+    b.textContent = text ?? lines[Math.floor(Math.random() * lines.length)];
+    el.appendChild(b);
+    setTimeout(() => b.remove(), 1600);
+  }
+  document.querySelectorAll<HTMLElement>('.tapcat').forEach((c) => c.addEventListener('click', () => say(c)));
+
+  // ---------- 알바냥이 고르기 ----------
+  const pickCat = document.getElementById('pick-cat')!;
+  const pickImg = document.getElementById('pick-img') as HTMLImageElement;
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.thumb')];
+  thumbs.forEach((t) => t.addEventListener('click', () => {
+    thumbs.forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
+    const d = t.dataset;
+    pickImg.src = `${base}cats/${d.id}.png`;
+    pickCat.setAttribute('aria-label', d.name!);
+    const r = document.getElementById('pick-rarity')!;
+    r.className = `tag r-${d.r}`; r.textContent = d.rl!;
+    document.getElementById('pick-name')!.textContent = d.name!;
+    document.getElementById('pick-title')!.textContent = d.title!;
+    document.getElementById('pick-buff')!.textContent = d.buff!;
+    pickCat.classList.remove('swap'); void pickCat.offsetWidth; pickCat.classList.add('swap');
+  }));
+
+  // ---------- 등장 효과 (스크롤) ----------
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // ---------- 모바일 하단 바: 첫 화면을 지나면 보이고, 출시 안내에 닿으면 숨긴다 ----------
+  const sticky = document.getElementById('sticky-cta')!;
+  let pastHero = false, atDl = false;
+  const sync = () => sticky.classList.toggle('show', pastHero && !atDl);
+  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }).observe(document.querySelector('.hero')!);
+  new IntersectionObserver(([e]) => { atDl = e.isIntersecting; sync(); }).observe(document.getElementById('download')!);
+
+  // ---------- 미니 정리 퍼즐: 진열대 4칸 x 3자리, 상품 3종 x 3개 ----------
+  const board = document.getElementById('demo-board')!;
+  const movesEl = document.getElementById('demo-moves')!;
+  const done = document.getElementById('demo-done')!;
+  type Cell = string | null;
+  type Pos = { s: number; k: number };
+  let shelves: Cell[][] = [];
+  let moves = 0;
+  let sel: Pos | null = null;
+  let busy = false;
+
+  function shuffle() {
+    for (;;) {
+      const pool: Cell[] = [...D.goods, ...D.goods, ...D.goods, null, null, null];
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const s = [0, 1, 2, 3].map((i) => pool.slice(i * 3, i * 3 + 3));
+      if (!s.some((row) => row[0] && row.every((c) => c === row[0]))) { shelves = s; break; }
+    }
+    moves = 0; sel = null; busy = false;
+    done.hidden = true;
+    render();
+  }
+
+  function render(pop = -1, landed?: Pos) {
+    movesEl.textContent = String(moves);
+    board.innerHTML = '';
+    shelves.forEach((row, s) => {
+      const sh = document.createElement('div');
+      sh.className = 'shelf' + (pop === s ? ' clearing' : '') + (sel && sel.s !== s && row.includes(null) ? ' target' : '');
+      sh.dataset.s = String(s);
+      sh.setAttribute('role', 'button');
+      sh.tabIndex = 0;
+      sh.setAttribute('aria-label', `${D.shelf} ${s + 1}: ${row.map((c) => (c ? c.replace(/_/g, ' ') : D.empty)).join(', ')}`);
+      row.forEach((c, k) => {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        if (c) {
+          const it = document.createElement('img');
+          it.src = `${base}goods/${c}.png`;
+          it.alt = '';
+          it.draggable = false;
+          it.className = 'item' + (sel && sel.s === s && sel.k === k ? ' sel' : '') + (landed && landed.s === s && landed.k === k ? ' land' : '');
+          it.dataset.s = String(s); it.dataset.k = String(k);
+          slot.appendChild(it);
+        }
+        sh.appendChild(slot);
+      });
+      board.appendChild(sh);
+    });
+  }
+
+  function move(from: Pos, to: number): boolean {
+    const row = shelves[to];
+    const k = row.indexOf(null);
+    if (to === from.s || k < 0) return false;
+    row[k] = shelves[from.s][from.k];
+    shelves[from.s][from.k] = null;
+    moves++; sel = null;
+    const full = row.every((c) => c === row[0]);
+    render(full ? to : -1, { s: to, k });
+    if (full) {
+      busy = true;
+      setTimeout(() => {
+        shelves[to] = [null, null, null];
+        busy = false;
+        render();
+        if (shelves.every((r) => r.every((c) => c === null))) finish();
+      }, calm ? 120 : 520);
+    }
+    return true;
+  }
+
+  function finish() {
+    document.getElementById('demo-done-sub')!.textContent = D.doneSub.replace('%d', String(moves));
+    done.hidden = false;
+    (document.getElementById('demo-again') as HTMLButtonElement).focus({ preventScroll: true });
+  }
+
+  // 누르기: 상품을 고르고 옮길 진열대를 누른다. 끌기: 상품을 진열대 위에 놓는다.
+  let drag: (Pos & { x: number; y: number; ghost?: HTMLImageElement; src: HTMLElement }) | null = null;
+  board.addEventListener('pointerdown', (e) => {
+    if (busy) return;
+    const it = (e.target as HTMLElement).closest<HTMLElement>('.item');
+    if (!it) return;
+    e.preventDefault();
+    drag = { s: Number(it.dataset.s), k: Number(it.dataset.k), x: e.clientX, y: e.clientY, src: it };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
+      const g = drag.src.cloneNode() as HTMLImageElement;
+      g.className = 'drag-ghost';
+      document.body.appendChild(g);
+      drag.ghost = g;
+      drag.src.classList.add('lifted');
+    }
+    if (drag.ghost) drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -60%) scale(1.12)`;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.ghost) {
+      d.ghost.remove();
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.shelf');
+      if (!el || !move(d, Number(el.dataset.s))) { sel = null; render(); }
+      return;
+    }
+    // 끌지 않고 뗐으면 누르기
+    if (sel && sel.s !== d.s && shelves[d.s].includes(null)) move(sel, d.s);
+    else { sel = sel && sel.s === d.s && sel.k === d.k ? null : { s: d.s, k: d.k }; render(); }
+  });
+  window.addEventListener('pointercancel', () => { if (drag) { drag.ghost?.remove(); drag = null; render(); } });
+  board.addEventListener('click', (e) => {
+    if (busy || !sel || (e.target as HTMLElement).closest('.item')) return;
+    const sh = (e.target as HTMLElement).closest<HTMLElement>('.shelf');
+    if (sh && !move(sel, Number(sh.dataset.s))) { sel = null; render(); }
+  });
+  // 키보드: 진열대에서 Enter 를 누르면 첫 상품을 고르거나, 고른 상품을 그 진열대로 옮긴다.
+  board.addEventListener('keydown', (e) => {
+    if (busy || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const sh = (e.target as HTMLElement).closest<HTMLElement>('.shelf');
+    if (!sh) return;
+    e.preventDefault();
+    const s = Number(sh.dataset.s);
+    if (sel && sel.s !== s) { if (!move(sel, s)) { sel = null; render(); } }
+    else {
+      const k = shelves[s].findIndex((c) => c !== null);
+      sel = k < 0 || (sel && sel.s === s) ? null : { s, k };
+      render();
+    }
+    board.querySelector<HTMLElement>(`.shelf[data-s="${s}"]`)?.focus();
+  });
+  document.getElementById('demo-reset')!.addEventListener('click', shuffle);
+  document.getElementById('demo-again')!.addEventListener('click', shuffle);
+  shuffle();
+</script>
