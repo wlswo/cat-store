@@ -1,0 +1,69 @@
+---
+// 모든 페이지 공통 틀: 상단(로고, 메뉴, 언어), 본문, 하단(문의, 약관 링크)
+import { site, href, asset, gameName, ui, langs, type Lang, type Page } from '../site';
+import '../styles/site.css';
+
+interface Props { title: string; description: string; page: Page; lang: Lang; }
+const { title, description, page, lang } = Astro.props;
+const t = ui[lang];
+const canonical = new URL(href(lang, page), Astro.site).toString();
+const ogImage = new URL(asset('og.png'), Astro.site).toString();
+const ogLocale = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' }[lang];
+const langLabel = { ko: '한국어', en: 'English', ja: '日本語' };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(href(l, page), Astro.site).toString()} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(href('en', page), Astro.site).toString()} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={gameName[lang]} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fff4e0" />
+    <link rel="icon" type="image/png" href={asset('favicon.png')} />
+    <link rel="apple-touch-icon" href={asset('icon.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet" />
+  </head>
+  <body class:list={[page === '' ? 'home' : 'doc-page', `lang-${lang}`]}>
+    <header class="top">
+      <div class="top-in">
+        <a class="brand" href={href(lang, '')}>
+          <img src={asset('icon.png')} alt="" width="40" height="40" />
+          <span>{gameName[lang]}</span>
+        </a>
+        <nav>
+          <a href={href(lang, 'support')} class:list={[{ on: page === 'support' }]}>{t.support}</a>
+          <a href={href(lang, 'privacy')} class:list={[{ on: page === 'privacy' }]}>{t.privacy}</a>
+          <a href={href(lang, 'terms')} class:list={[{ on: page === 'terms' }]}>{t.terms}</a>
+          <span class="langs">
+            {langs.map((l) => <a href={href(l, page)} class:list={[{ on: l === lang }]} hreflang={l} lang={l}>{langLabel[l]}</a>)}
+          </span>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="bottom">
+      <div class="bottom-in">
+        <p>{site.operator}  {gameName[lang]}</p>
+        <div class="links">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={href(lang, 'privacy')}>{t.privacy}</a>
+          <a href={href(lang, 'terms')}>{t.terms}</a>
+          <a href={href(lang, 'odds')}>{t.odds}</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

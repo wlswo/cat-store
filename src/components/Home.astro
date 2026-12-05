@@ -1,0 +1,133 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href, asset, gameName, type Lang } from '../site';
+
+// 게임 소개 (2026-12 게임 기준). 게임 규칙이 바뀌면 여기 문구도 같이 고친다.
+//   그림은 우리가 만든 것만 쓴다 (고양이, 상품, 앱 아이콘). 구매한 UI 키트가 들어간 그림(게임 화면 캡처 포함)은 이 공개 저장소에 넣지 않는다.
+//   원스토어 모바일POP 글꼴 파일도 재배포 금지라 저장소에 넣지 않고 CDN 으로 불러온다.
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+const T = {
+  ko: {
+    title: '고양이 편의점 - 알바냥이 상품 정리 퍼즐',
+    desc: '같은 상품 3개를 한 칸에 모아 진열대를 비우는 캐주얼 정리 퍼즐. 필살기를 가진 알바냥이들과 편의점을 키워 보세요.',
+    tagline: '알바냥이들과 함께하는 상품 정리 퍼즐',
+    sub: '어질러진 진열대에서 같은 상품 3개를 한 칸에 모으면 깔끔하게 정리돼요. 귀여운 알바냥이들과 함께 손님이 몰리기 전에 편의점을 정리해 주세요!',
+    soon: '곧 출시', note: 'iPhone, Android 출시 준비 중이에요',
+    h_feat: '이런 게임이에요', lead_feat: '한 판은 1~2분, 손가락 하나로 끌어다 놓기만 하면 돼요. 그래도 판이 커질수록 머리를 써야 해요.',
+    h_cats: '함께 일하는 알바냥이', lead_cats: '고양이마다 자동으로 발동하는 필살기가 있어요. 30마리가 넘는 알바냥이를 영입하고 키워 보세요.',
+    cta: '궁금한 점이 있으면 언제든 물어보세요', cta_btn: '문의하기',
+    features: [
+      { img: 'goods/churu_tuna.png', t: '같은 상품 3개를 한 칸에', p: '상품을 끌어다 놓아 한 칸에 같은 상품 3개를 모으면 정리 완료! 연속으로 정리하면 콤보와 시간 보너스가 붙어요.' },
+      { img: 'goods/ramen_spicy.png', t: '뒤에서 나오는 다음 줄', p: '앞줄을 비우면 뒤에 숨어 있던 상품이 앞으로 나와요. 어떤 칸을 먼저 비울지가 실력이에요.' },
+      { img: 'goods/onigiri_tuna.png', t: '물음표 상품과 잠긴 냉장고', p: '정리할수록 정체가 드러나는 물음표 상품, 정리 횟수로 열리는 냉장고, 한 번 쓰면 사라지는 택배 박스까지.' },
+      { img: 'cats/tuxedo.png', t: '필살기를 가진 알바냥이', p: '게이지가 차면 고양이가 발바닥 도장으로 상품을 한꺼번에 정리해 줘요. 고양이마다 필살기가 달라요.' },
+      { img: 'goods/milk_banana.png', t: '영입하고 키우는 재미', p: '출석, 미션, 뽑기로 새 알바냥이를 만나고 츄르로 레벨을 올려 더 강한 능력을 열어요.' },
+      { img: 'goods/can_cola.png', t: '시즌 패스와 미니 레이스', p: '매일 바뀌는 미션, 단계별 보상의 시즌 패스, 다른 점장들과 겨루는 30분 미니 레이스가 기다려요.' },
+    ],
+    rarity: { new: '신입', rare: '레어', epic: '에픽', special: '스페셜' },
+    cats: { nabi: '나비', cheese: '치즈', tuxedo: '턱시도', chef: '셰프냥', wizard: '마법사냥', astronaut: '우주냥', king: '임금냥', sakura: '벚꽃냥' },
+  },
+  en: {
+    title: 'Cat Convenience Store - Cozy Goods Sort Puzzle',
+    desc: 'A cozy goods sort puzzle: match 3 of the same item on a shelf to clear it. Run a convenience store with adorable cat staff, each with their own special skill.',
+    tagline: 'A cozy goods sort puzzle with cat staff',
+    sub: 'Gather 3 of the same item on a shelf and it clears right away. Tidy up the store with your adorable cat staff before the customers rush in!',
+    soon: 'Coming soon', note: 'Coming soon to iPhone and Android',
+    h_feat: 'How it plays', lead_feat: 'Each round takes a minute or two, and all you do is drag and drop. As the shelves grow, you will need to plan ahead.',
+    h_cats: 'Meet the cat staff', lead_cats: 'Every cat has a special skill that fires automatically. Recruit and train more than 30 cats.',
+    cta: 'Questions? We are happy to help', cta_btn: 'Contact us',
+    features: [
+      { img: 'goods/churu_tuna.png', t: 'Three of a kind clears', p: 'Drag items so a shelf holds 3 of the same item and it clears! Clear in a row for combos and bonus time.' },
+      { img: 'goods/ramen_spicy.png', t: 'Hidden rows behind', p: 'Empty a shelf and the next row slides forward. Choosing which shelf to clear first is the real skill.' },
+      { img: 'goods/onigiri_tuna.png', t: 'Mystery items and locked fridges', p: 'Mystery items reveal themselves as you play, fridges unlock after a few matches, and delivery boxes vanish once emptied.' },
+      { img: 'cats/tuxedo.png', t: 'Cats with special skills', p: 'When the gauge fills, your cat stamps its paw and clears items in one go. Every cat has a different skill.' },
+      { img: 'goods/milk_banana.png', t: 'Recruit and level up', p: 'Meet new cats through daily rewards, missions and the recruit box, then feed them churu to unlock stronger skills.' },
+      { img: 'goods/can_cola.png', t: 'Season pass and mini races', p: 'Fresh daily missions, a season pass with rewards at every tier, and 30-minute mini races against other store managers.' },
+    ],
+    rarity: { new: 'Rookie', rare: 'Rare', epic: 'Epic', special: 'Special' },
+    cats: { nabi: 'Nabi', cheese: 'Cheese', tuxedo: 'Tuxedo', chef: 'Chef Cat', wizard: 'Wizard Cat', astronaut: 'Astro Cat', king: 'King Cat', sakura: 'Sakura Cat' },
+  },
+  ja: {
+    title: 'ねこのコンビニ - ねこ店員の商品整理パズル',
+    desc: '同じ商品を3つそろえて棚をからっぽにする、かわいい整理パズル。必殺技を持つねこ店員たちとコンビニを育てよう。',
+    tagline: 'ねこ店員といっしょに商品整理パズル',
+    sub: '散らかった棚で同じ商品を3つそろえると、すっきり片づきます。お客さんが来る前に、かわいいねこ店員たちとお店を整えましょう!',
+    soon: '近日公開', note: 'iPhone、Android で配信準備中です',
+    h_feat: 'こんなゲームです', lead_feat: '1プレイは1〜2分。指でドラッグするだけのかんたん操作。でも棚が増えるほど、先を読む力が試されます。',
+    h_cats: 'いっしょに働くねこ店員', lead_cats: 'ねこごとに自動で発動する必殺技があります。30匹以上のねこ店員をスカウトして育てよう。',
+    cta: 'ご不明な点はお気軽にどうぞ', cta_btn: 'お問い合わせ',
+    features: [
+      { img: 'goods/churu_tuna.png', t: '同じ商品を3つそろえる', p: '商品をドラッグして、ひとつの棚に同じ商品を3つ並べると整理完了!連続で整理するとコンボとタイムボーナス。' },
+      { img: 'goods/ramen_spicy.png', t: '奥から出てくる次の列', p: '手前の列を空にすると、奥の商品が前に出てきます。どの棚から片づけるかが腕の見せどころ。' },
+      { img: 'goods/onigiri_tuna.png', t: 'はてな商品とロック冷蔵庫', p: '整理するほど正体がわかるはてな商品、回数で開く冷蔵庫、空にすると消える宅配ボックスも登場。' },
+      { img: 'cats/tuxedo.png', t: '必殺技を持つねこ店員', p: 'ゲージがたまると、ねこが肉球スタンプで商品をまとめて整理。ねこごとに必殺技がちがいます。' },
+      { img: 'goods/milk_banana.png', t: 'スカウトして育てる', p: 'ログインボーナス、ミッション、スカウトで新しいねこ店員と出会い、ちゅ〜るでレベルアップ。' },
+      { img: 'goods/can_cola.png', t: 'シーズンパスとミニレース', p: '毎日かわるミッション、段階ごとに報酬がもらえるシーズンパス、ほかの店長と競う30分ミニレース。' },
+    ],
+    rarity: { new: '新人', rare: 'レア', epic: 'エピック', special: 'スペシャル' },
+    cats: { nabi: 'ナビ', cheese: 'チーズ', tuxedo: 'タキシード', chef: 'シェフねこ', wizard: 'まほうつかいねこ', astronaut: 'うちゅうねこ', king: 'おうさまねこ', sakura: 'さくらねこ' },
+  },
+}[lang];
+
+const catList: [keyof typeof T.cats, keyof typeof T.rarity][] = [
+  ['nabi', 'new'], ['cheese', 'rare'], ['tuxedo', 'epic'], ['chef', 'epic'],
+  ['wizard', 'epic'], ['sakura', 'epic'], ['astronaut', 'special'], ['king', 'special'],
+];
+const counter = ['churu_tuna', 'onigiri_tuna', 'milk_banana', 'ramen_spicy', 'snack_pepero', 'can_cola'];
+---
+<Layout title={T.title} description={T.desc} page="" lang={lang}>
+  <section class="hero">
+    <img class="appicon" src={asset('icon.png')} alt="" width="148" height="148" />
+    <h1>{gameName[lang]}</h1>
+    <p class="tagline">{T.tagline}</p>
+    <p class="sub">{T.sub}</p>
+    <div class="badges">
+      <span class="badge"><span><small>{T.soon}</small>App Store</span></span>
+      <span class="badge"><span><small>{T.soon}</small>Google Play</span></span>
+    </div>
+    <p class="note">{T.note}</p>
+    <div class="counter">
+      <img src={asset('cats/nabi.png')} alt="" />
+      {counter.slice(0, 3).map((g) => <img src={asset(`goods/${g}.png`)} alt="" class="g" />)}
+      <img src={asset('cats/cheese.png')} alt="" />
+      {counter.slice(3).map((g) => <img src={asset(`goods/${g}.png`)} alt="" class="g" />)}
+      <img src={asset('cats/tuxedo.png')} alt="" />
+    </div>
+  </section>
+  <div class="shelf-band"></div>
+
+  <section class="section">
+    <h2>{T.h_feat}</h2>
+    <p class="lead">{T.lead_feat}</p>
+    <div class="features">
+      {T.features.map((f) => (
+        <div class="card">
+          <img src={asset(f.img)} alt="" loading="lazy" />
+          <h3>{f.t}</h3>
+          <p>{f.p}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>{T.h_cats}</h2>
+    <p class="lead">{T.lead_cats}</p>
+    <div class="cats">
+      {catList.map(([id, r]) => (
+        <div class="cat">
+          <img src={asset(`cats/${id}.png`)} alt="" loading="lazy" />
+          <b>{T.cats[id]}</b>
+          <span class={`r-${r}`}>{T.rarity[r]}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="cta">
+    <p>{T.cta}</p>
+    <a class="badge go" href={href(lang, 'support')}><span>{T.cta_btn}</span></a>
+  </section>
+</Layout>
