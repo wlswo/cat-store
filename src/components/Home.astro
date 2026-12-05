@@ -4,7 +4,7 @@ import { href, asset, gameName, type Lang } from '../site';
 
 // 게임 소개 (2026-12 게임 기준). 게임 규칙이 바뀌면 여기 문구도 같이 고친다.
 //   구성: 첫 화면(누르면 반응하는 고양이) / 직접 해 보는 정리 퍼즐 / 특징 4개 / 알바냥이 고르기 / 출시 안내.
-//   캐주얼 게임 사이트들처럼 글은 짧게, 움직임은 누를 때만. prefers-reduced-motion 이면 애니메이션을 끈다.
+//   굵은 캐주얼 게임 사이트처럼 구획마다 한 가지 색, 사선 경계, 기울인 큰 제목과 한 줄 부제. 글은 짧게, 움직임은 누를 때와 처음 보일 때만. prefers-reduced-motion 이면 애니메이션을 끈다.
 //   그림은 우리가 만든 것만 쓴다 (고양이, 상품, 앱 아이콘). 구매한 UI 키트가 들어간 그림(게임 화면 캡처 포함)은 이 공개 저장소에 넣지 않는다.
 //   원스토어 모바일POP 글꼴 파일도 재배포 금지라 저장소에 넣지 않고 CDN 으로 불러온다.
 //   고양이 능력 문구는 게임의 GoodsCatalog.CATS(title, buff_text)와 번역(tools/i18n)을 그대로 쓴다.
@@ -133,97 +133,109 @@ const first = catList[0];
   <div id="cs-data" hidden data-base={asset('')} data-lines={JSON.stringify(T.lines)}
     data-demo={JSON.stringify({ goods: demoGoods, doneSub: T.doneSub, shelf: T.shelf, empty: T.empty })}></div>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <img class="appicon" src={asset('icon.png')} alt="" width="112" height="112" />
-      <h1>{gameName[lang]}</h1>
-      <p class="tagline">{T.tagline}</p>
-      <p class="sub">{T.sub}</p>
+  <section class="band hero-band">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="hero">
+      <h1 class="logo-title">{gameName[lang]}</h1>
+      <p class="band-sub">{T.tagline}</p>
+      <div class="stage">
+        <div class="goods-row" aria-hidden="true">
+          {heroGoods.map((g, i) => <img src={asset(`goods/${g}.png`)} alt="" style={`--i:${i}`} />)}
+        </div>
+        <div class="cats-row">
+          {heroCats.map((c, i) => (
+            <button type="button" class="tapcat" style={`--i:${i}`} aria-label={T.cats[c][0]}>
+              <img src={asset(`cats/${c}.png`)} alt="" />
+            </button>
+          ))}
+        </div>
+        <div class="counter-top"></div>
+        <p class="hint">{T.tapHint}</p>
+      </div>
       <div class="hero-cta">
         <a class="btn primary" href="#play">{T.play}</a>
-        <a class="btn ghost" href="#download">{T.soon}</a>
-      </div>
-    </div>
-    <div class="stage">
-      <div class="goods-row" aria-hidden="true">
-        {heroGoods.map((g, i) => <img src={asset(`goods/${g}.png`)} alt="" style={`--i:${i}`} />)}
-      </div>
-      <div class="cats-row">
-        {heroCats.map((c, i) => (
-          <button type="button" class="tapcat" style={`--i:${i}`} aria-label={T.cats[c][0]}>
-            <img src={asset(`cats/${c}.png`)} alt="" />
-          </button>
-        ))}
-      </div>
-      <div class="counter-top"></div>
-      <p class="hint">{T.tapHint}</p>
-    </div>
-  </section>
-
-  <section class="section" id="play">
-    <h2 class="reveal">{T.h_demo}</h2>
-    <p class="lead reveal">{T.lead_demo}</p>
-    <div class="demo reveal">
-      <div class="demo-bar">
-        <span class="moves">{T.moves} <b id="demo-moves">0</b></span>
-        <button type="button" class="btn small" id="demo-reset">{T.reset}</button>
-      </div>
-      <div class="board" id="demo-board" role="group" aria-label={T.h_demo}></div>
-      <div class="demo-done" id="demo-done" hidden>
-        <img src={asset('cats/chef.png')} alt="" />
-        <p class="done-title">{T.done}</p>
-        <p class="done-sub" id="demo-done-sub"></p>
-        <button type="button" class="btn primary" id="demo-again">{T.again}</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2 class="reveal">{T.h_feat}</h2>
-    <div class="features">
-      {T.features.map((f, i) => (
-        <div class="card reveal" style={`--d:${i * 70}ms`}>
-          <div class="card-art"><img src={asset(f.img)} alt="" loading="lazy" /></div>
-          <h3>{f.t}</h3>
-          <p>{f.p}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="section">
-    <h2 class="reveal">{T.h_cats}</h2>
-    <p class="lead reveal">{T.lead_cats}</p>
-    <div class="picker reveal">
-      <div class="pick-stage">
-        <button type="button" class="tapcat big" id="pick-cat" aria-label={T.cats[first[0]][0]}>
-          <img id="pick-img" src={asset(`cats/${first[0]}.png`)} alt="" />
-        </button>
-        <div class="pick-info" aria-live="polite">
-          <span id="pick-rarity" class={`tag r-${first[1]}`}>{T.rarity[first[1]]}</span>
-          <h3 id="pick-name">{T.cats[first[0]][0]}</h3>
-          <p id="pick-title" class="pick-title">{T.cats[first[0]][1]}</p>
-          <p class="pick-skill"><span>{T.skill}</span> <b id="pick-buff">{T.cats[first[0]][2]}</b></p>
+        <div class="badges">
+          <span class="badge"><small>{T.soon}</small>App Store</span>
+          <span class="badge"><small>{T.soon}</small>Google Play</span>
         </div>
       </div>
-      <div class="thumbs" role="tablist">
-        {catList.map(([id, r], i) => (
-          <button type="button" class:list={['thumb', { on: i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'}
-            data-id={id} data-r={r} data-rl={T.rarity[r]} data-name={T.cats[id][0]} data-title={T.cats[id][1]} data-buff={T.cats[id][2]}>
-            <img src={asset(`cats/${id}.png`)} alt="" loading="lazy" />
-            <span>{T.cats[id][0]}</span>
-          </button>
+    </div>
+  </section>
+
+  <section class="band sky" id="play">
+    <div class="band-in">
+      <h2 class="big-title reveal">{T.h_demo}</h2>
+      <p class="band-sub reveal">{T.lead_demo}</p>
+      <div class="demo reveal">
+        <div class="demo-bar">
+          <span class="moves">{T.moves} <b id="demo-moves">0</b></span>
+          <button type="button" class="btn small" id="demo-reset">{T.reset}</button>
+        </div>
+        <div class="board" id="demo-board" role="group" aria-label={T.h_demo}></div>
+        <div class="demo-done" id="demo-done" hidden>
+          <img src={asset('cats/chef.png')} alt="" />
+          <p class="done-title">{T.done}</p>
+          <p class="done-sub" id="demo-done-sub"></p>
+          <button type="button" class="btn primary" id="demo-again">{T.again}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band cream flip">
+    <div class="band-in">
+      <h2 class="big-title dark reveal">{T.h_feat}</h2>
+      <div class="features">
+        {T.features.map((f, i) => (
+          <div class="feat reveal" style={`--d:${i * 80}ms`}>
+            <img src={asset(f.img)} alt="" loading="lazy" />
+            <h3>{f.t}</h3>
+            <p>{f.p}</p>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="download" id="download">
-    <div class="dl-card reveal">
-      <img src={asset('icon.png')} alt="" width="88" height="88" />
-      <h2>{T.h_dl}</h2>
-      <p>{T.lead_dl}</p>
-      <div class="badges">
+  <section class="band violet">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="band-in">
+      <h2 class="big-title reveal">{T.h_cats}</h2>
+      <p class="band-sub reveal">{T.lead_cats}</p>
+      <div class="picker">
+        <div class="pick-stage">
+          <button type="button" class="tapcat big" id="pick-cat" aria-label={T.cats[first[0]][0]}>
+            <img id="pick-img" src={asset(`cats/${first[0]}.png`)} alt="" />
+          </button>
+          <div class="pick-info" aria-live="polite">
+            <span id="pick-rarity" class={`tag r-${first[1]}`}>{T.rarity[first[1]]}</span>
+            <h3 id="pick-name">{T.cats[first[0]][0]}</h3>
+            <p id="pick-title" class="pick-title">{T.cats[first[0]][1]}</p>
+            <p class="pick-skill"><span>{T.skill}</span> <b id="pick-buff">{T.cats[first[0]][2]}</b></p>
+          </div>
+        </div>
+        <div class="thumb-row">
+          <button type="button" class="arrow" id="pick-prev" aria-label="prev">‹</button>
+          <div class="thumbs" role="tablist">
+            {catList.map(([id, r], i) => (
+              <button type="button" class:list={['thumb', { on: i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={T.cats[id][0]}
+                data-id={id} data-r={r} data-rl={T.rarity[r]} data-name={T.cats[id][0]} data-title={T.cats[id][1]} data-buff={T.cats[id][2]}>
+                <img src={asset(`cats/${id}.png`)} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+          <button type="button" class="arrow" id="pick-next" aria-label="next">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band orange flip" id="download">
+    <div class="band-in dl">
+      <img class="dl-icon reveal" src={asset('icon.png')} alt="" width="112" height="112" />
+      <h2 class="big-title reveal">{T.h_dl}</h2>
+      <p class="band-sub reveal">{T.lead_dl}</p>
+      <div class="badges reveal">
         <span class="badge"><small>{T.soon}</small>App Store</span>
         <span class="badge"><small>{T.soon}</small>Google Play</span>
       </div>
@@ -275,6 +287,17 @@ const first = catList[0];
     document.getElementById('pick-buff')!.textContent = d.buff!;
     pickCat.classList.remove('swap'); void pickCat.offsetWidth; pickCat.classList.add('swap');
   }));
+  const step = (dir: number) => {
+    const i = thumbs.findIndex((x) => x.classList.contains('on'));
+    const n = thumbs[(i + dir + thumbs.length) % thumbs.length];
+    n.click(); n.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' });
+  };
+  document.getElementById('pick-prev')!.addEventListener('click', () => step(-1));
+  document.getElementById('pick-next')!.addEventListener('click', () => step(1));
+  document.querySelector('.thumbs')!.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); step(k === 'ArrowRight' ? 1 : -1); thumbs.find((x) => x.classList.contains('on'))?.focus(); }
+  });
 
   // ---------- 등장 효과 (스크롤) ----------
   const io = new IntersectionObserver((es) => es.forEach((e) => {
