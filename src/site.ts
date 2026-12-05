@@ -9,7 +9,7 @@ export const site = {
 };
 
 export type Lang = 'ko' | 'en' | 'ja';
-export type Page = '' | 'privacy' | 'terms' | 'support' | 'odds';
+export type Page = '' | 'privacy' | 'terms' | 'support' | 'odds' | 'delete-account';
 export const langs: Lang[] = ['ko', 'en', 'ja'];
 
 export const gameName: Record<Lang, string> = {
@@ -33,7 +33,7 @@ export function formatDate(iso: string, lang: Lang): string {
 
 /** 메뉴, 하단 문구 같은 공통 UI 글자 */
 export const ui = {
-  ko: { support: '문의', privacy: '개인정보 처리방침', terms: '이용약관', odds: '확률 정보', updated: '시행일', home: '홈' },
-  en: { support: 'Support', privacy: 'Privacy Policy', terms: 'Terms of Service', odds: 'Drop Rates', updated: 'Effective date', home: 'Home' },
-  ja: { support: 'お問い合わせ', privacy: 'プライバシーポリシー', terms: '利用規約', odds: '提供割合', updated: '施行日', home: 'ホーム' },
+  ko: { support: '문의', privacy: '개인정보 처리방침', terms: '이용약관', odds: '확률 정보', updated: '시행일', home: '홈', deleteAccount: '계정 삭제' },
+  en: { support: 'Support', privacy: 'Privacy Policy', terms: 'Terms of Service', odds: 'Drop Rates', updated: 'Effective date', home: 'Home', deleteAccount: 'Delete account' },
+  ja: { support: 'お問い合わせ', privacy: 'プライバシーポリシー', terms: '利用規約', odds: '提供割合', updated: '施行日', home: 'ホーム', deleteAccount: 'アカウント削除' },
 } satisfies Record<Lang, Record<string, string>>;

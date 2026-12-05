@@ -1,9 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { site, gameName, ui, formatDate, type Lang } from '../site';
+import { site, gameName, ui, formatDate, href, type Lang } from '../site';
 
 // 게임에서 쓰는 개인정보, 결제, 광고 방식이 바뀌면 세 언어를 같이 고친다.
-//   현재(2026-12): 계정 없음, 진행 기록은 기기에만 저장, 랭킹과 미니 레이스는 기기 안에서 계산,
+//   현재(2026-12): 로그인은 선택 (Google, iOS 는 Apple 도). 로그인 안 하면 진행 기록은 기기에만 저장.
+//   로그인하면 클라우드 저장, 랭킹, 미니 레이스, 우편함, 쿠폰을 위해 개발자 서버(Oracle Cloud 춘천)에 저장.
+//   닉네임은 단어 목록에서 자동 생성(직접 입력 없음). 계정 삭제: 게임 설정 > 계정, 또는 /delete-account/ 안내.
 //   결제는 App Store / Google Play (+ RevenueCat), 광고는 Google AdMob (보상형 + 스테이지 사이 전면 광고), 분석 도구 없음.
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -24,8 +26,10 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <div class="box">
         <p><b>요약</b></p>
         <ul>
-          <li>이름, 전화번호, 이메일 같은 정보는 받지 않습니다. 회원가입 없이 플레이합니다.</li>
-          <li>게임 진행 기록은 이용자 기기 안에만 저장되며, 개발자 서버로 보내지 않습니다.</li>
+          <li>회원가입 없이 모든 게임을 할 수 있고, 로그인은 선택입니다. 이름과 전화번호는 받지 않습니다.</li>
+          <li>로그인하지 않으면 게임 진행 기록은 이용자 기기 안에만 저장되며, 개발자 서버로 보내지 않습니다.</li>
+          <li>Google 또는 Apple로 로그인하면 클라우드 저장, 실제 랭킹, 미니 레이스, 우편함과 쿠폰을 위해 계정 정보와 게임 기록을 개발자 서버(대한민국)에 저장합니다.</li>
+          <li>게임의 설정 &gt; 계정에서 언제든지 계정과 서버의 정보를 바로 삭제할 수 있습니다.</li>
           <li>결제는 Apple과 Google이 처리하며, 개발자는 카드 정보를 볼 수 없습니다.</li>
           <li>광고를 위해 Google AdMob이 광고 식별자 등 기기 정보를 처리합니다.</li>
         </ul>
@@ -34,13 +38,19 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <table>
         <tr><th>항목</th><th>목적</th><th>보관 위치</th></tr>
         <tr><td>게임 진행 기록 (스테이지, 보유 재화, 고양이, 설정, 구매 상태)</td><td>게임 진행 저장</td><td>이용자 기기</td></tr>
+        <tr><td>로그인 계정 정보 (Google 또는 Apple 계정의 고유 식별자, Google 계정 이메일 주소)</td><td>로그인, 계정 확인, 삭제 요청 시 본인 확인</td><td>개발자 서버 (로그인한 경우)</td></tr>
+        <tr><td>게임 프로필과 기록 (자동으로 만든 닉네임, 대표 고양이, 최고 스테이지, 주간 클리어 수, 미니 레이스 기록, 우편함 수령과 쿠폰 사용 기록, 마지막 접속 시각)</td><td>랭킹, 미니 레이스, 우편함과 쿠폰</td><td>개발자 서버 (로그인한 경우)</td></tr>
+        <tr><td>클라우드 저장 데이터 (게임 진행 기록 사본, 기기 모델명)</td><td>백업과 기기 이전</td><td>개발자 서버 (로그인한 경우)</td></tr>
+        <tr><td>서버 접속 기록 (IP 주소, 요청 시각)</td><td>보안, 부정 이용 방지, 장애 대응</td><td>개발자 서버 (로그인한 경우)</td></tr>
         <tr><td>구매 내역 (상품, 거래 번호, 구매 시각, 익명 사용자 번호)</td><td>구매한 상품 지급, 구매 복원, 환불 처리</td><td>RevenueCat (결제 관리 서비스)</td></tr>
         <tr><td>광고 식별자(IDFA, 광고 ID), IP 주소, 기기 모델과 운영체제, 광고 시청 기록</td><td>광고 표시, 광고 성과 측정, 부정 클릭 방지</td><td>Google AdMob</td></tr>
       </table>
-      <p>게임 안의 랭킹과 미니 레이스는 기기 안에서 계산되며, 이용자의 기록을 다른 사람에게 보내거나 공개하지 않습니다. 게임은 위 목적 외에는 정보를 쓰지 않으며, 이용자의 정보를 판매하지 않습니다. 앱 사용 분석 도구는 사용하지 않습니다.</p>
+      <p>로그인한 이용자의 닉네임, 대표 고양이, 랭킹과 미니 레이스 기록은 다른 이용자에게 보입니다. 닉네임은 정해진 단어 목록에서 자동으로 만들어지며 이용자가 직접 입력하지 않습니다. 로그인하지 않으면 랭킹과 미니 레이스, 우편함은 쓸 수 없고, 서버로 게임 기록을 보내지 않습니다. 게임은 위 목적 외에는 정보를 쓰지 않으며, 이용자의 정보를 판매하지 않습니다. 앱 사용 분석 도구는 사용하지 않습니다.</p>
       <h2>2. 보관 기간과 파기</h2>
       <ul>
         <li>기기에 저장된 정보는 게임을 삭제하면 함께 지워집니다.</li>
+        <li>개발자 서버에 저장된 계정 정보, 게임 프로필과 기록, 클라우드 저장 데이터는 계정을 삭제할 때까지 보관하고, 삭제하면 바로 지웁니다. 로그아웃만 해서는 지워지지 않습니다.</li>
+        <li>서버 접속 기록은 14일이 지나면 자동으로 지웁니다.</li>
         <li>결제 기록은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년간 보관한 뒤 지웁니다.</li>
         <li>지울 때는 다시 살릴 수 없는 방법으로 삭제합니다.</li>
       </ul>
@@ -48,6 +58,8 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <p>게임 운영을 위해 아래 서비스에 정보 처리를 맡기며, 이 과정에서 정보가 해외 서버로 전송될 수 있습니다. 게임을 설치하고 이용하는 시점에 네트워크를 통해 전송됩니다.</p>
       <table>
         <tr><th>받는 곳</th><th>국가</th><th>전송 항목</th><th>목적</th></tr>
+        <tr><td>Oracle Corporation (Oracle Cloud)</td><td>대한민국 (서버 위치: 춘천)</td><td>개발자 서버에 저장되는 정보 전체 (로그인한 경우)</td><td>게임 서버 운영 (보관 위탁)</td></tr>
+        <tr><td>Google LLC (Google 로그인), Apple Inc. (Apple로 로그인)</td><td>미국</td><td>로그인 요청</td><td>계정 인증 (로그인한 경우)</td></tr>
         <tr><td>RevenueCat, Inc.</td><td>미국</td><td>익명 사용자 번호, 구매 내역</td><td>인앱 결제 검증과 구매 관리</td></tr>
         <tr><td>Google LLC (AdMob)</td><td>미국</td><td>광고 식별자, IP 주소, 기기 정보, 광고 시청 기록</td><td>광고 표시와 측정</td></tr>
         <tr><td>Apple Inc., Google LLC (스토어 결제)</td><td>미국</td><td>결제 정보</td><td>결제 처리</td></tr>
@@ -63,9 +75,14 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <h2>5. 아동의 개인정보</h2>
       <p>게임은 만 14세 미만 아동을 주 대상으로 하지 않으며, 아동의 정보를 알고서 수집하지 않습니다. 만 14세 미만 아동의 정보가 처리된 사실을 알게 되면 바로 지웁니다. 보호자는 아래 문의처로 삭제를 요청할 수 있습니다.</p>
       <h2>6. 이용자의 권리</h2>
-      <p>이용자는 언제든지 자신의 정보를 열람, 정정, 삭제하거나 처리를 멈추도록 요청할 수 있습니다. 개발자는 서버에 이용자 정보를 저장하지 않으므로, 기기의 진행 기록은 게임을 삭제해 지울 수 있습니다. 결제 관리 서비스에 있는 구매 내역의 삭제는 아래 이메일로 요청하면 본인 확인 후 10일 안에 처리합니다.</p>
+      <p>이용자는 언제든지 자신의 정보를 열람, 정정, 삭제하거나 처리를 멈추도록 요청할 수 있습니다.</p>
+      <ul>
+        <li>계정 삭제: 게임의 설정 &gt; 계정 &gt; 계정 삭제를 누르면 계정과 서버의 모든 정보가 바로 지워집니다. Apple로 로그인한 계정은 Apple 쪽 연결도 함께 해제합니다. 앱을 이미 지웠다면 <a class="link" href={href('ko', 'delete-account')}>계정 삭제 안내</a>의 방법으로 요청할 수 있습니다.</li>
+        <li>기기의 진행 기록은 게임을 삭제해 지울 수 있습니다.</li>
+      </ul>
+      <p>결제 관리 서비스에 있는 구매 내역의 삭제는 아래 이메일로 요청하면 본인 확인 후 10일 안에 처리합니다.</p>
       <h2>7. 안전성 확보 조치</h2>
-      <p>외부 서비스와 주고받는 정보는 암호화된 연결(HTTPS)로 전송됩니다. 기기에 저장되는 진행 기록에는 손상에 대비한 백업과 확인 장치를 둡니다.</p>
+      <p>개발자 서버와 외부 서비스로 주고받는 정보는 암호화된 연결(HTTPS)로 전송됩니다. 서버의 데이터베이스는 외부에서 직접 접속할 수 없고, 로그인 유지용 토큰은 원래 값을 알 수 없는 해시로만 보관합니다. 기기에 저장되는 진행 기록에는 손상에 대비한 백업과 확인 장치를 둡니다.</p>
       <h2>8. 개인정보 보호책임자와 문의</h2>
       <p>책임자: {op} 운영자<br />이메일: <a class="link" href={`mailto:${mail}`}>{mail}</a></p>
       <p>개인정보 침해에 대한 상담은 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr), 개인정보분쟁조정위원회(1833-6972, www.kopico.go.kr)에도 할 수 있습니다.</p>
@@ -78,8 +95,10 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <div class="box">
         <p><b>Summary</b></p>
         <ul>
-          <li>We do not ask for your name, phone number or email. There is no sign-up.</li>
-          <li>Your game progress is stored only on your device and is never sent to our servers.</li>
+          <li>The whole game is playable without an account. Logging in is optional. We never ask for your name or phone number.</li>
+          <li>If you do not log in, your game progress is stored only on your device and is never sent to our servers.</li>
+          <li>If you log in with Google or Apple, we store account and game information on our server (in South Korea) for cloud save, real rankings, the mini race, the mailbox and coupons.</li>
+          <li>You can delete your account and all server data at any time in Settings &gt; Account in the Game.</li>
           <li>Payments are processed by Apple and Google. We never see your card details.</li>
           <li>Google AdMob processes device information such as your advertising ID to show ads.</li>
         </ul>
@@ -88,13 +107,19 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <table>
         <tr><th>Information</th><th>Purpose</th><th>Where it is kept</th></tr>
         <tr><td>Game progress (stages, in-game currency, cats, settings, purchase status)</td><td>Saving your progress</td><td>Your device</td></tr>
+        <tr><td>Login account information (unique Google or Apple account identifier, Google account email address)</td><td>Logging in, identifying your account, verifying deletion requests</td><td>Our server (only if you log in)</td></tr>
+        <tr><td>Game profile and records (generated nickname, main cat, highest stage, weekly clears, mini race results, mailbox and coupon claims, last access time)</td><td>Rankings, mini race, mailbox and coupons</td><td>Our server (only if you log in)</td></tr>
+        <tr><td>Cloud save (a copy of your game progress, device model name)</td><td>Backup and moving to a new device</td><td>Our server (only if you log in)</td></tr>
+        <tr><td>Server access logs (IP address, request time)</td><td>Security, abuse prevention, troubleshooting</td><td>Our server (only if you log in)</td></tr>
         <tr><td>Purchase history (product, transaction ID, purchase time, anonymous user ID)</td><td>Delivering purchases, restoring purchases, handling refunds</td><td>RevenueCat (purchase management service)</td></tr>
         <tr><td>Advertising ID (IDFA, Android advertising ID), IP address, device model and OS, ad views</td><td>Showing ads, measuring ad performance, preventing ad fraud</td><td>Google AdMob</td></tr>
       </table>
-      <p>The in-game ranking and mini race are calculated on your device. Your records are not sent to or shown to other players. We do not use information for any other purpose, we do not sell your information, and we do not use app analytics tools.</p>
+      <p>If you log in, your nickname, main cat, ranking and mini race records are visible to other players. Nicknames are generated from a fixed word list; players never type them. Without logging in, rankings, the mini race and the mailbox are unavailable and no game records are sent to our server. We do not use information for any other purpose, we do not sell your information, and we do not use app analytics tools.</p>
       <h2>2. Retention and deletion</h2>
       <ul>
         <li>Information stored on your device is deleted when you delete the Game.</li>
+        <li>Account information, game profile, records and cloud saves on our server are kept until you delete your account, and are deleted immediately when you do. Logging out does not delete them.</li>
+        <li>Server access logs are deleted automatically after 14 days.</li>
         <li>Purchase records are kept for 5 years as required by Korean consumer protection law, then deleted.</li>
         <li>Deleted information cannot be recovered.</li>
       </ul>
@@ -102,6 +127,8 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <p>We use the following services to run the Game. Your information may be transferred to servers outside your country, over the network, when you install and use the Game.</p>
       <table>
         <tr><th>Recipient</th><th>Country</th><th>Information</th><th>Purpose</th></tr>
+        <tr><td>Oracle Corporation (Oracle Cloud)</td><td>South Korea (server in Chuncheon)</td><td>All information stored on our server (only if you log in)</td><td>Hosting the game server</td></tr>
+        <tr><td>Google LLC (Google Sign-In), Apple Inc. (Sign in with Apple)</td><td>USA</td><td>Login requests</td><td>Account authentication (only if you log in)</td></tr>
         <tr><td>RevenueCat, Inc.</td><td>USA</td><td>Anonymous user ID, purchase history</td><td>Verifying and managing in-app purchases</td></tr>
         <tr><td>Google LLC (AdMob)</td><td>USA</td><td>Advertising ID, IP address, device information, ad views</td><td>Showing and measuring ads</td></tr>
         <tr><td>Apple Inc., Google LLC (store billing)</td><td>USA</td><td>Payment information</td><td>Processing payments</td></tr>
@@ -115,13 +142,18 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       </ul>
       <p>If you buy Remove Ads in the shop, full-screen ads stop and you get rewarded-ad rewards without watching ads.</p>
       <h2>5. Legal bases (EEA, UK)</h2>
-      <p>We process purchase information to perform our contract with you (delivering what you bought), and advertising information based on your consent for personalized ads or our legitimate interest in funding a free game with non-personalized ads.</p>
+      <p>We process purchase information and, if you log in, account and game information to perform our contract with you (delivering what you bought and the online features you chose to use), and advertising information based on your consent for personalized ads or our legitimate interest in funding a free game with non-personalized ads.</p>
       <h2>6. Children</h2>
       <p>The Game is not directed at children under 13 (or the minimum age in your country), and we do not knowingly collect their information. If we learn that we have, we delete it promptly. Parents and guardians can contact us to request deletion.</p>
       <h2>7. Your rights</h2>
-      <p>You may ask to access, correct or delete your information, or to stop or restrict its processing, and you may lodge a complaint with your local data protection authority. Residents of California have the right to know, delete and opt out of the sale or sharing of personal information. We do not sell personal information. Because we keep no player data on our own servers, you can delete your game progress by deleting the Game. To delete purchase history held by our purchase management service, email us and we will respond within 10 days after verifying your request.</p>
+      <p>You may ask to access, correct or delete your information, or to stop or restrict its processing, and you may lodge a complaint with your local data protection authority. Residents of California have the right to know, delete and opt out of the sale or sharing of personal information. We do not sell personal information.</p>
+      <ul>
+        <li>Deleting your account: tap Settings &gt; Account &gt; Delete account in the Game. Your account and all its data are deleted from our server immediately. For accounts that use Sign in with Apple, we also revoke the connection with Apple. If you no longer have the Game, follow the steps on <a class="link" href={href('en', 'delete-account')}>Delete your account</a>.</li>
+        <li>Progress stored on your device is deleted when you delete the Game.</li>
+      </ul>
+      <p>To delete purchase history held by our purchase management service, email us and we will respond within 10 days after verifying your request.</p>
       <h2>8. Security</h2>
-      <p>Information exchanged with external services is sent over encrypted connections (HTTPS). Progress saved on your device has backup and integrity checks against corruption.</p>
+      <p>Information exchanged with our server and external services is sent over encrypted connections (HTTPS). Our database cannot be reached from the internet, and login session tokens are stored only as one-way hashes. Progress saved on your device has backup and integrity checks against corruption.</p>
       <h2>9. Contact</h2>
       <p>Data controller: {op}<br />Email: <a class="link" href={`mailto:${mail}`}>{mail}</a></p>
       <h2>10. Changes to this policy</h2>
@@ -133,8 +165,10 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <div class="box">
         <p><b>概要</b></p>
         <ul>
-          <li>氏名、電話番号、メールアドレスなどはいただきません。会員登録は不要です。</li>
-          <li>ゲームの進行データは端末内にのみ保存され、開発者のサーバーには送信しません。</li>
+          <li>会員登録なしですべて遊べます。ログインは任意です。氏名や電話番号はいただきません。</li>
+          <li>ログインしない場合、ゲームの進行データは端末内にのみ保存され、開発者のサーバーには送信しません。</li>
+          <li>Google または Apple でログインすると、クラウド保存、ランキング、ミニレース、受信箱とクーポンのため、アカウント情報とゲーム記録を開発者のサーバー(韓国)に保存します。</li>
+          <li>ゲームの 設定 &gt; アカウント から、いつでもアカウントとサーバー上の情報をすぐに削除できます。</li>
           <li>決済は Apple と Google が行い、開発者がカード情報を見ることはありません。</li>
           <li>広告表示のため、Google AdMob が広告 ID などの端末情報を取り扱います。</li>
         </ul>
@@ -143,13 +177,19 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <table>
         <tr><th>項目</th><th>目的</th><th>保管場所</th></tr>
         <tr><td>ゲーム進行データ(ステージ、所持通貨、ねこ、設定、購入状態)</td><td>進行状況の保存</td><td>利用者の端末</td></tr>
+        <tr><td>ログインアカウント情報(Google または Apple アカウントの固有識別子、Google アカウントのメールアドレス)</td><td>ログイン、アカウントの確認、削除依頼時の本人確認</td><td>開発者のサーバー(ログインした場合)</td></tr>
+        <tr><td>ゲームプロフィールと記録(自動生成のニックネーム、メインねこ、最高ステージ、週間クリア数、ミニレースの記録、受信箱とクーポンの受け取り記録、最終アクセス日時)</td><td>ランキング、ミニレース、受信箱とクーポン</td><td>開発者のサーバー(ログインした場合)</td></tr>
+        <tr><td>クラウド保存データ(ゲーム進行データの写し、端末の機種名)</td><td>バックアップと機種変更</td><td>開発者のサーバー(ログインした場合)</td></tr>
+        <tr><td>サーバーのアクセス記録(IP アドレス、リクエスト日時)</td><td>セキュリティ、不正利用の防止、障害対応</td><td>開発者のサーバー(ログインした場合)</td></tr>
         <tr><td>購入履歴(商品、取引番号、購入日時、匿名ユーザー番号)</td><td>購入商品の付与、購入の復元、返金対応</td><td>RevenueCat(購入管理サービス)</td></tr>
         <tr><td>広告 ID(IDFA、広告 ID)、IP アドレス、端末の機種と OS、広告視聴履歴</td><td>広告の表示、広告効果の測定、不正クリックの防止</td><td>Google AdMob</td></tr>
       </table>
-      <p>ゲーム内のランキングとミニレースは端末内で計算され、利用者の記録をほかの人に送信したり公開したりすることはありません。上記以外の目的で情報を使うことはなく、情報を販売することもありません。アプリの利用分析ツールは使用していません。</p>
+      <p>ログインした利用者のニックネーム、メインねこ、ランキングとミニレースの記録はほかの利用者に表示されます。ニックネームは決められた単語リストから自動で作られ、利用者が入力することはありません。ログインしない場合、ランキング、ミニレース、受信箱は使えず、サーバーにゲーム記録を送信しません。上記以外の目的で情報を使うことはなく、情報を販売することもありません。アプリの利用分析ツールは使用していません。</p>
       <h2>2. 保管期間と削除</h2>
       <ul>
         <li>端末に保存された情報は、本ゲームを削除すると一緒に削除されます。</li>
+        <li>開発者のサーバーに保存されたアカウント情報、ゲームプロフィールと記録、クラウド保存データは、アカウントを削除するまで保管し、削除するとすぐに消去します。ログアウトだけでは削除されません。</li>
+        <li>サーバーのアクセス記録は14日後に自動で削除します。</li>
         <li>決済記録は韓国の消費者保護関連法令に基づき5年間保管した後、削除します。</li>
         <li>削除した情報は復元できない方法で消去します。</li>
       </ul>
@@ -157,6 +197,8 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <p>本ゲームの運営のため、以下のサービスに情報の取り扱いを委託しており、その過程で情報が国外のサーバーへ送信されることがあります。本ゲームのインストール時および利用時にネットワークを通じて送信されます。</p>
       <table>
         <tr><th>委託先</th><th>国</th><th>送信項目</th><th>目的</th></tr>
+        <tr><td>Oracle Corporation(Oracle Cloud)</td><td>韓国(サーバー所在地: 春川)</td><td>開発者のサーバーに保存される情報すべて(ログインした場合)</td><td>ゲームサーバーの運用</td></tr>
+        <tr><td>Google LLC(Google ログイン)、Apple Inc.(Apple でサインイン)</td><td>米国</td><td>ログインのリクエスト</td><td>アカウント認証(ログインした場合)</td></tr>
         <tr><td>RevenueCat, Inc.</td><td>米国</td><td>匿名ユーザー番号、購入履歴</td><td>アプリ内課金の検証と管理</td></tr>
         <tr><td>Google LLC (AdMob)</td><td>米国</td><td>広告 ID、IP アドレス、端末情報、広告視聴履歴</td><td>広告の表示と測定</td></tr>
         <tr><td>Apple Inc.、Google LLC(ストア決済)</td><td>米国</td><td>決済情報</td><td>決済処理</td></tr>
@@ -172,9 +214,14 @@ const title = { ko: '개인정보 처리방침', en: 'Privacy Policy', ja: 'プ�
       <h2>5. 子どもの個人情報</h2>
       <p>本ゲームは13歳未満の子どもを主な対象としておらず、子どもの情報を意図して収集することはありません。収集したことがわかった場合は速やかに削除します。保護者の方は下記の連絡先に削除を依頼できます。</p>
       <h2>6. 利用者の権利</h2>
-      <p>利用者はいつでも、自分の情報の開示、訂正、削除、利用停止を求めることができます。開発者のサーバーには利用者の情報を保存していないため、端末の進行データは本ゲームを削除すると消去できます。購入管理サービスにある購入履歴の削除は、下記のメールでご依頼いただければ、本人確認のうえ10日以内に対応します。</p>
+      <p>利用者はいつでも、自分の情報の開示、訂正、削除、利用停止を求めることができます。</p>
+      <ul>
+        <li>アカウント削除: ゲームの 設定 &gt; アカウント &gt; アカウント削除 を押すと、アカウントとサーバー上のすべての情報がすぐに削除されます。Apple でサインインしたアカウントは、Apple との連携も解除します。アプリをすでに削除した場合は、<a class="link" href={href('ja', 'delete-account')}>アカウント削除のご案内</a> の方法でご依頼いただけます。</li>
+        <li>端末の進行データは、本ゲームを削除すると消去できます。</li>
+      </ul>
+      <p>購入管理サービスにある購入履歴の削除は、下記のメールでご依頼いただければ、本人確認のうえ10日以内に対応します。</p>
       <h2>7. 安全管理措置</h2>
-      <p>外部サービスとやり取りする情報は暗号化された通信(HTTPS)で送信されます。端末に保存される進行データには、破損に備えたバックアップと確認の仕組みがあります。</p>
+      <p>開発者のサーバーや外部サービスとやり取りする情報は暗号化された通信(HTTPS)で送信されます。サーバーのデータベースには外部から直接接続できず、ログイン維持用のトークンは元の値がわからないハッシュでのみ保管します。端末に保存される進行データには、破損に備えたバックアップと確認の仕組みがあります。</p>
       <h2>8. お問い合わせ</h2>
       <p>責任者: {op} 運営者<br />メール: <a class="link" href={`mailto:${mail}`}>{mail}</a></p>
       <h2>9. ポリシーの変更</h2>

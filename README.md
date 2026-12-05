@@ -9,6 +9,7 @@
 | 이용약관 | /cat-store/terms/ | /cat-store/en/terms/ | /cat-store/ja/terms/ |
 | 문의 | /cat-store/support/ | /cat-store/en/support/ | /cat-store/ja/support/ |
 | 확률 정보 | /cat-store/odds/ | /cat-store/en/odds/ | /cat-store/ja/odds/ |
+| 계정 삭제 (Play Console 계정 삭제 URL) | /cat-store/delete-account/ | /cat-store/en/delete-account/ | /cat-store/ja/delete-account/ |
 
 스토어 등록과 게임 설정 화면에는 언어에 맞는 개인정보 처리방침 주소를 쓴다.
 
