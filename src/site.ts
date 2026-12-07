@@ -3,8 +3,8 @@ export const site = {
   operator: 'Jstudio',
   email: 'catstore@wlswo.me',
   // 시행일 (ISO). 페이지마다 언어에 맞게 표시한다.
-  termsUpdated: '2026-12-05',
-  privacyUpdated: '2026-12-05',
+  termsUpdated: '2026-12-07',
+  privacyUpdated: '2026-12-07',
   oddsUpdated: '2026-12-05',
 };
 

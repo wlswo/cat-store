@@ -65,15 +65,17 @@ nav a:hover, nav a.on { color: #fff; }
   clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); color: #fff; }
 .band.flip { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%); }
 .band-in { position: relative; max-width: 1080px; margin: 0 auto; text-align: center; }
-.hero-band { margin-top: 0; clip-path: none; padding: 40px 20px calc(var(--cut) + 64px); background: radial-gradient(circle at 50% 45%, #ffc15e, #ff9a3c 55%, #f57c26); }
+.hero-band { margin-top: 0; clip-path: none; padding: 40px 20px calc(var(--cut) + 64px); background: linear-gradient(160deg, #ffc15e, #ff9a3c 50%, #f57c26); }
 .sky { background: linear-gradient(#56b9f7, #3a92e6); }
 .cream { background: var(--bg); color: var(--ink); }
-.violet { background: radial-gradient(circle at 50% 50%, #8a5cf6, #6538e0 60%, #4d24c4); }
+.violet { background: linear-gradient(160deg, #8a5cf6, #6538e0 55%, #4d24c4); }
 .orange { background: linear-gradient(#ff9a3c, #f57c26); }
-.rays { position: absolute; left: 50%; top: 50%; width: 180vmax; height: 180vmax; transform: translate(-50%, -50%); pointer-events: none; opacity: .16;
-  background: repeating-conic-gradient(from 0deg, #fff 0 6deg, transparent 6deg 18deg);
-  -webkit-mask: radial-gradient(circle, #000 0, transparent 55%); mask: radial-gradient(circle, #000 0, transparent 55%); animation: spin 90s linear infinite; }
-@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.paws { position: absolute; inset: -180px; pointer-events: none; opacity: .14;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'><g fill='%23fff'><g transform='translate(18 22) rotate(-18 32 32) scale(.7)'><ellipse cx='32' cy='42' rx='13' ry='11'/><ellipse cx='16' cy='26' rx='5.5' ry='7'/><ellipse cx='26' cy='16' rx='5.5' ry='7.5'/><ellipse cx='38' cy='16' rx='5.5' ry='7.5'/><ellipse cx='48' cy='26' rx='5.5' ry='7'/></g><g transform='translate(104 104) rotate(22 32 32) scale(.62)'><ellipse cx='32' cy='42' rx='13' ry='11'/><ellipse cx='16' cy='26' rx='5.5' ry='7'/><ellipse cx='26' cy='16' rx='5.5' ry='7.5'/><ellipse cx='38' cy='16' rx='5.5' ry='7.5'/><ellipse cx='48' cy='26' rx='5.5' ry='7'/></g></g></svg>") 0 0 / 180px 180px repeat;
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  animation: pawWalk 36s linear infinite; }
+/* 발자국 무늬가 대각선으로 천천히 걸어간다 (한 타일만큼 움직이고 반복) */
+@keyframes pawWalk { to { transform: translate(180px, -180px); } }
 
 .big-title, .logo-title { margin: 0; font-family: var(--title); font-weight: 400; color: #fff; line-height: 1.12; letter-spacing: -.01em; transform: rotate(-2deg);
   text-shadow: 3px 0 0 var(--outline), -3px 0 0 var(--outline), 0 3px 0 var(--outline), 0 -3px 0 var(--outline),
